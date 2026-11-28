@@ -53,7 +53,7 @@
 <p class="top-note">오산대 차수별 지원자 수는 2026학년도 모집요강의 일반전형 모집 예정 인원에 공식 경쟁률을 곱한 추정치입니다. 최종 접수 인원은 확인 중입니다.</p>
 <section aria-labelledby="app-title">
 <div class="app-head"><div><h2 id="app-title">전국 대학별 지원자 수</h2><p class="note" id="app-coverage">수시 1·2차 일반전형 · 지원·모집 인원 확인 7개 모집단위와 오산대 추정 1개</p></div>
-<label>그래프 차수<select id="app-round"><option value="0">수시 1차</option><option value="1">수시 2차</option></select></label></div>
+<label>그래프 차수<select id="app-round"><option value="all">전체</option><option value="0">수시 1차</option><option value="1">수시 2차</option></select></label></div>
 <div class="app-legend"><span class="legend-key">지원자 수</span><span class="legend-key seats">모집인원</span><span class="legend-key estimated">오산대 추정 지원자 수</span></div>
 <p class="note"><a href="https://info.uway.com/power/?v_mode=last_ratio_view&amp;isApply=1">유웨이 이전 경쟁률 조회</a> · 2026학년도 수시 기준. 아래 인원은 대학별 출처 자료이며 유웨이 대조 전입니다.</p>
 <div tabindex="0" role="region" aria-label="전국 대학별 지원자 수 목록" id="app-chart" class="app-chart" aria-live="polite"></div>
@@ -216,14 +216,15 @@ const escapeHTML = text => text.replace(/[&<>"']/g, letter => ({'&':'&amp;','<':
 const countText = value => value.toLocaleString('ko-KR')+'명';
 
 function renderApplicants() {
-  const round=Number(el('app-round').value);
+  const round=el('app-round').value;
+  const total=values=>round==='all' ? values[0]+values[1] : values[Number(round)];
   const [reference,...peers]=applicantRows;
-  const ordered=[reference,...peers.sort((a,b)=>b[2][round]-a[2][round])];
-  const max=1.25*Math.max(...ordered.map(row=>row[2][round]));
+  const ordered=[reference,...peers.sort((a,b)=>total(b[2])-total(a[2]))];
+  const max=1.25*Math.max(...ordered.map(row=>total(row[2])));
   el('app-chart').innerHTML=ordered.map(([school,major,counts,seats,source])=>{
     const estimated=source==='osan';
     const bar=(value,cls,label)=>'<div class="app-bar '+cls+'" aria-label="'+label+' '+countText(value)+'"><i style="width:'+value*100/max+'%"></i><span>'+label+' '+countText(value)+'</span></div>';
-    return '<div class="app-row '+(estimated?'our':'')+'"><div><b>'+escapeHTML(school)+'</b><small>'+escapeHTML(major)+'</small></div><div class="app-bars">'+bar(counts[round],estimated?'estimated':'',estimated?'약':'지원')+bar(seats[round],'seats','모집')+'</div></div>';
+    return '<div class="app-row '+(estimated?'our':'')+'"><div><b>'+escapeHTML(school)+'</b><small>'+escapeHTML(major)+'</small></div><div class="app-bars">'+bar(total(counts),estimated?'estimated':'',estimated?'약':'지원')+bar(total(seats),'seats','모집')+'</div></div>';
   }).join('');
   const unreported=data.filter(row=>!applicantRows.some(([school,major])=>school===row.school && major===row.major));
   el('app-chart').insertAdjacentHTML('beforeend',unreported.map(row=>'<div class="app-row"><div><b>'+escapeHTML(row.school)+'</b><small>'+escapeHTML(row.major)+'</small></div><span class="muted">지원자 수 미확인</span></div>').join(''));
