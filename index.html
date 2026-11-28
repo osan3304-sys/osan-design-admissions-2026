@@ -28,7 +28,7 @@
 .app-head p{margin-top:5px}.app-legend{display:flex;gap:15px;flex-wrap:wrap;margin:12px 0;font-size:13px;color:var(--muted)}
 .legend-key::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:#2862df;margin-right:6px}
 .legend-key.seats::before{background:#aabbd8}.legend-key.estimated::before{background:#fff;border:1px dashed #2862df}
-.app-chart{display:grid;gap:6px;margin-bottom:16px}.app-row{display:grid;grid-template-columns:minmax(135px,1fr) 2fr;gap:16px;align-items:center;padding:8px;border-radius:8px}
+.app-chart{display:grid;gap:6px;max-height:56rem;overflow-y:auto;scrollbar-gutter:stable;margin-bottom:16px}.app-chart .app-row{min-height:3.3rem}.app-chart:focus-visible{outline:2px solid #2862df}.app-row{display:grid;grid-template-columns:minmax(135px,1fr) 2fr;gap:16px;align-items:center;padding:8px;border-radius:8px}
 .app-row b,.app-row small{display:block}.app-row small{color:var(--muted);font-size:12px}.app-bars{display:grid;gap:3px}
 .app-bar{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;min-height:16px;white-space:nowrap}
 .app-bar i{background:#2862df;height:10px;border-radius:4px}.app-bar.seats i{background:#aabbd8;height:7px}.app-bar.estimated i{background:transparent;border:1px dashed #2862df}
@@ -52,10 +52,10 @@
 </div>
 <p class="top-note">오산대 차수별 지원자 수는 2026학년도 모집요강의 일반전형 모집 예정 인원에 공식 경쟁률을 곱한 추정치입니다. 최종 접수 인원은 확인 중입니다.</p>
 <section aria-labelledby="app-title">
-<div class="app-head"><div><h2 id="app-title">모집인원 대비 지원자 수</h2><p class="note" id="app-coverage">수시 1·2차 일반전형 · 지원·모집 인원 확인 7개 모집단위와 오산대 추정 1개</p></div>
+<div class="app-head"><div><h2 id="app-title">전국 대학별 지원자 수</h2><p class="note" id="app-coverage">수시 1·2차 일반전형 · 지원·모집 인원 확인 7개 모집단위와 오산대 추정 1개</p></div>
 <label>그래프 차수<select id="app-round"><option value="0">수시 1차</option><option value="1">수시 2차</option></select></label></div>
 <div class="app-legend"><span class="legend-key">지원자 수</span><span class="legend-key seats">모집인원</span><span class="legend-key estimated">오산대 추정 지원자 수</span></div>
-<div id="app-chart" class="app-chart" aria-live="polite"></div>
+<div tabindex="0" role="region" aria-label="전국 대학별 지원자 수 목록" id="app-chart" class="app-chart" aria-live="polite"></div>
 <div class="tablewrap" tabindex="0" aria-label="대학·학과별 일반전형 지원자 수와 모집인원">
 <table class="app-table"><thead><tr><th scope="col">대학교</th><th scope="col">학과·모집단위</th><th scope="col">1차 지원</th><th scope="col">1차 모집</th><th scope="col">2차 지원</th><th scope="col">2차 모집</th><th scope="col">지원 증감</th><th scope="col">출처</th></tr></thead><tbody id="app-results"></tbody></table></div>
 <p class="top-note">오산대는 단일 모집단위입니다. 추정치에는 ‘약’을 표시했습니다. 지원자 수는 각 차수의 접수 인원이며 두 차수에 모두 지원한 인원이 있을 수 있습니다.</p>
@@ -222,8 +222,12 @@ function renderApplicants() {
   el('app-chart').innerHTML=ordered.map(([school,major,counts,seats,source])=>{
     const estimated=source==='osan';
     const bar=(value,cls,label)=>'<div class="app-bar '+cls+'" aria-label="'+label+' '+countText(value)+'"><i style="width:'+value*100/max+'%"></i><span>'+label+' '+countText(value)+'</span></div>';
-    return '<div class="app-row '+(estimated?'our':'')+'"><div><b>'+escapeHTML(major)+'</b><small>'+school+'</small></div><div class="app-bars">'+bar(counts[round],estimated?'estimated':'',estimated?'약':'지원')+bar(seats[round],'seats','모집')+'</div></div>';
+    return '<div class="app-row '+(estimated?'our':'')+'"><div><b>'+escapeHTML(school)+'</b><small>'+escapeHTML(major)+'</small></div><div class="app-bars">'+bar(counts[round],estimated?'estimated':'',estimated?'약':'지원')+bar(seats[round],'seats','모집')+'</div></div>';
   }).join('');
+  const unreported=data.filter(row=>!applicantRows.some(([school,major])=>school===row.school && major===row.major));
+  el('app-chart').insertAdjacentHTML('beforeend',unreported.map(row=>'<div class="app-row"><div><b>'+escapeHTML(row.school)+'</b><small>'+escapeHTML(row.major)+'</small></div><span class="muted">지원자 수 미확인</span></div>').join(''));
+  el('app-coverage').textContent='전체 '+(ordered.length+unreported.length)+'개 모집단위 · 지원자 수 확인 7개 · 오산대 추정 1개 · 미확인 '+unreported.length+'개';
+  el('app-chart').scrollTop=0;
   el('app-results').innerHTML=applicantRows.map(([school,major,counts,seats,source])=>{
     const estimated=source==='osan';
     const difference=counts[1]-counts[0];
