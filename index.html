@@ -264,7 +264,7 @@ function renderChart(rows,key) {
   if (rows.includes(osan) && !top.includes(osan)) top.push(osan);
   const max = Math.max(1,...top.flatMap(row => [row.r1 || 0,row.r2 || 0]))*1.16;
   const stick = (value, cls) => '<div class="stick '+cls+'"><i style="width:'+((value || 0)*100/max)+'%"></i><span>'+rate(value)+'</span></div>';
-  el('chart').innerHTML = top.map(row => '<div class="barrow '+(row===osan?'our':'')+'"><div><b>'+escapeHTML(row.major)+'</b><span class="hint">'+escapeHTML(row.school)+'</span></div><div class="sticks">'+stick(row.r1,'')+stick(row.r2,'second')+'</div></div>').join('') || '<p class="muted">표시할 경쟁률이 없습니다.</p>';
+  el('chart').innerHTML = top.map(row => '<div class="barrow '+(row===osan?'our':'')+'"><div><b>'+escapeHTML(row.school)+'</b><span class="hint">'+escapeHTML(row.major)+'</span></div><div class="sticks">'+stick(row.r1,'')+stick(row.r2,'second')+'</div></div>').join('') || '<p class="muted">표시할 경쟁률이 없습니다.</p>';
 }
 
 function renderTable(rows,selection) {
