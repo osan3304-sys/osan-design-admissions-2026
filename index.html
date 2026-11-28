@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 전문대 디자인 지원자수 대시보드</title>
+<style>
+:root{color-scheme:light;--ink:#18213a;--muted:#526079;--blue:#184dcc;--line:#dce5f1;--pale:#eef4ff;--a:#42699e;--b:#2460e3}
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:var(--ink);font:15px/1.55 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}main{max-width:1232px;margin:auto;padding:36px 28px 42px}h1,h2,p{margin:0}h1{font-size:clamp(30px,5vw,57px);letter-spacing:-.068em;line-height:1.14;margin:10px 0 12px}h2{font-size:23px;letter-spacing:-.045em;line-height:1.25}a{color:#1845af;text-underline-offset:3px}.muted{color:var(--muted)}.hero{background:linear-gradient(112deg,#101e3a 0%,#163d86 100%);color:#fff;border-radius:26px;padding:36px 42px}.hero .muted{color:#dce8ff}.hero small{font-weight:700;letter-spacing:.03em}.kpis,.story{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.card,section{background:white;border:1px solid var(--line);border-radius:18px}.card{padding:18px 21px}.kpis strong{display:block;font-size:clamp(28px,4vw,42px);letter-spacing:-.07em;line-height:1.2;margin:4px 0;color:var(--blue);white-space:nowrap}.kpis strong small{font-size:.48em;letter-spacing:0;margin-left:3px}.kpis b{font-size:14px}.kpis p,.story p,.note{font-size:13px;color:var(--muted)}.story{grid-template-columns:repeat(3,minmax(0,1fr))}.story b{display:block;margin-bottom:6px}section{padding:24px;margin-top:14px}.filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding:18px;background:var(--pale);border-radius:14px;margin:18px 0}label{display:grid;gap:4px;font-size:13px;font-weight:700}input,select,button{font:inherit;border:1px solid #b6c6df;background:white;color:var(--ink);border-radius:8px;padding:8px 10px;min-height:41px}input{width:100%}label.search{flex:1 1 175px}button{cursor:pointer;font-weight:700}button.save{background:var(--blue);border-color:var(--blue);color:white}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #0b62e5;outline-offset:2px}.compare{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;margin:16px 0 22px}.chart{display:grid;gap:8px}.barrow{display:grid;grid-template-columns:minmax(145px,1fr) 1.75fr;gap:10px;align-items:center;padding:5px 8px;border-radius:8px;font-size:12px}.barrow b{display:block;line-height:1.25}.barrow .hint{color:var(--muted)}.our{background:#edf3ff;color:#1548be;font-weight:700}.sticks{display:grid;gap:2px}.stick{display:flex;align-items:center;gap:5px;height:16px}.stick i{display:block;height:8px;background:var(--a);border-radius:8px;min-width:2px}.stick.second i{background:var(--b)}.stick i[style="width:0%"]{min-width:0}.sticks span{white-space:nowrap}.summary{border-left:1px solid var(--line);padding-left:22px}.summary dl{margin:13px 0}.summary dl div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.summary dt{color:var(--muted)}.summary dd{margin:0;font-weight:750;font-variant-numeric:tabular-nums}.legend{display:flex;gap:16px;margin-top:8px;font-size:13px;color:var(--muted)}.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--a);margin-right:6px}.legend span+span:before{background:var(--b)}.tablewrap{overflow:auto;max-height:510px;border:1px solid var(--line);border-radius:12px}table{border-collapse:separate;border-spacing:0;width:100%;min-width:740px;font-variant-numeric:tabular-nums}th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}th{position:sticky;top:0;background:#e9effa;color:#304366;z-index:1}th:nth-child(n+4),td:nth-child(n+4){text-align:right;white-space:nowrap}.up{color:#124bb9}.down{color:#8c3d27}.tabletitle{display:flex;justify-content:space-between;align-items:end;gap:5px;margin:12px 0}.notes p{margin-top:10px}.sources{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:13px;font-size:13px}
+@media(max-width:850px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.compare{grid-template-columns:1fr}.summary{border-left:0;padding-left:0}.summary dl{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}}
+@media(max-width:570px){main{padding:15px 10px 28px}.hero{padding:25px 19px}.card,section{padding:14px}.story{grid-template-columns:1fr}.barrow{grid-template-columns:minmax(108px,1fr) 1.5fr}.filters label:not(.search){flex:1}.filters select{width:100%}}
+@media print{body{background:white}main{padding:0}.filters,.save{display:none}.tablewrap{max-height:none;overflow:visible}h2{break-after:avoid}.hero,.card,.stick,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<style>
+.school-group th{position:static;background:#f1f5fc;color:#253f68;font-size:14px;padding:10px 11px}
+.school-group.is-osan th{background:#dce8ff;color:#1548be}
+.school-group small{color:var(--muted);font-size:12px;font-weight:500;margin-left:8px}
+.grouped .schoolcol{display:none}.grouped{min-width:635px}
+.tabletitle .note{margin-top:4px}
+.view-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.admission-kpis{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-top:14px}
+.admission-kpis article{padding:19px 22px}.admission-kpis b{font-size:14px}
+.admission-kpis strong{display:block;font-size:clamp(34px,5vw,55px);letter-spacing:-.07em;line-height:1.1;margin:6px 0;color:var(--blue)}
+.admission-kpis strong small{font-size:.43em;letter-spacing:0;margin-left:4px}
+.admission-kpis .annual{background:#e9f1ff;border-color:#c9ddff}
+.top-note{margin-top:12px;font-size:13px;color:var(--muted)}
+.app-head{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px}
+.app-head p{margin-top:5px}.app-legend{display:flex;gap:15px;flex-wrap:wrap;margin:12px 0;font-size:13px;color:var(--muted)}
+.legend-key::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:#2862df;margin-right:6px}
+.legend-key.seats::before{background:#aabbd8}.legend-key.estimated::before{background:#fff;border:1px dashed #2862df}
+.app-chart{display:grid;gap:6px;margin-bottom:16px}.app-row{display:grid;grid-template-columns:minmax(135px,1fr) 2fr;gap:16px;align-items:center;padding:8px;border-radius:8px}
+.app-row b,.app-row small{display:block}.app-row small{color:var(--muted);font-size:12px}.app-bars{display:grid;gap:3px}
+.app-bar{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;min-height:16px;white-space:nowrap}
+.app-bar i{background:#2862df;height:10px;border-radius:4px}.app-bar.seats i{background:#aabbd8;height:7px}.app-bar.estimated i{background:transparent;border:1px dashed #2862df}
+.app-table{min-width:760px}.app-table th,.app-table td{white-space:nowrap}.app-table.grouped th:first-child,.app-table.grouped td:first-child{white-space:normal}.app-table th:nth-child(n+2),.app-table td:nth-child(n+2){text-align:right}
+.app-table td:nth-child(2),.app-table th:nth-child(2){text-align:left}.app-table .major{white-space:normal}.app-table .source{font-size:12px}
+.secondary-intro{margin-top:5px}
+@media(max-width:570px){.admission-kpis{grid-template-columns:1fr 1fr}.admission-kpis .annual{grid-column:1/-1}.admission-kpis article{padding:13px}.app-row{grid-template-columns:minmax(96px,1fr) 1.35fr;gap:8px}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<small>2026학년도 · 전문대학 주간 일반전형</small>
+<h1>전문대 디자인 지원자수</h1>
+<p class="muted">오산대학교 디지털콘텐츠디자인계열 · 수시 1·2차 모집인원 대비 지원 규모</p>
+</header>
+<div class="admission-kpis" aria-label="오산대학교 지원 규모">
+<article class="card annual"><b>2026학년도 전체 · 학과 발표</b><strong>1,320<small>명 지원</small></strong><p class="note">발표 자료에서 차수·전형별 집계 범위 미확인</p></article>
+<article class="card"><b>수시 1차 일반전형</b><strong>약 462<small>명 지원</small></strong><p class="note">66명 모집 예정 · 7.00:1</p></article>
+<article class="card"><b>수시 2차 일반전형</b><strong>약 264<small>명 지원</small></strong><p class="note">17명 모집 예정 · 15.53:1</p></article>
+</div>
+<p class="top-note">오산대 차수별 지원자 수는 2026학년도 모집요강의 일반전형 모집 예정 인원에 공식 경쟁률을 곱한 추정치입니다. 최종 접수 인원은 확인 중입니다.</p>
+<section aria-labelledby="app-title">
+<div class="app-head"><div><h2 id="app-title">모집인원 대비 지원자 수</h2><p class="note" id="app-coverage">수시 1·2차 일반전형 · 지원·모집 인원 확인 7개 모집단위와 오산대 추정 1개</p></div>
+<label>그래프 차수<select id="app-round"><option value="0">수시 1차</option><option value="1">수시 2차</option></select></label></div>
+<div class="app-legend"><span class="legend-key">지원자 수</span><span class="legend-key seats">모집인원</span><span class="legend-key estimated">오산대 추정 지원자 수</span></div>
+<div id="app-chart" class="app-chart" aria-live="polite"></div>
+<div class="tablewrap" tabindex="0" aria-label="대학·학과별 일반전형 지원자 수와 모집인원">
+<table class="app-table"><thead><tr><th scope="col">대학교</th><th scope="col">학과·모집단위</th><th scope="col">1차 지원</th><th scope="col">1차 모집</th><th scope="col">2차 지원</th><th scope="col">2차 모집</th><th scope="col">지원 증감</th><th scope="col">출처</th></tr></thead><tbody id="app-results"></tbody></table></div>
+<p class="top-note">오산대는 단일 모집단위입니다. 추정치에는 ‘약’을 표시했습니다. 지원자 수는 각 차수의 접수 인원이며 두 차수에 모두 지원한 인원이 있을 수 있습니다.</p>
+</section>
+<section aria-labelledby="compare-title">
+<h2 id="compare-title">전국 전문대 경쟁률 참고표</h2>
+<p class="note secondary-intro">12개 시·도 · 28개 대학 · 70개 모집단위 · 전국 단위의 지원자 수 순위는 미확인</p>
+<div class="filters">
+<label>비교 범위<select id="scope"><option value="all">전체 디자인</option><option value="direct">디지털·시각·영상·게임 등</option></select></label>
+<label>지역<select id="region"><option value="">전체 지역</option><option value="metro">수도권</option><option value="nonmetro">비수도권</option></select></label>
+<label>대학교<select id="school"><option value="">전체 대학</option></select></label>
+<label>정렬<select id="sort"><option value="r2">수시 2차 경쟁률</option><option value="r1">수시 1차 경쟁률</option><option value="diff">경쟁률 상승 폭</option></select></label>
+<label class="search">대학·모집단위 검색<input id="query" type="search" placeholder="예: 배화, 영상, 게임"></label>
+<button id="reset" type="button">초기화</button>
+</div>
+<div class="legend"><span>수시 1차</span><span>수시 2차</span></div>
+<div class="compare">
+<div id="chart" class="chart" aria-label="선택한 정렬 기준 상위 7개 모집단위와 오산대"></div>
+<aside class="summary">
+<b>선택 범위의 경쟁률 요약</b>
+<dl id="summary"></dl>
+<p class="note">오산대 순위는 선택 범위에 오산대가 포함될 때 표시됩니다. 값이 확인된 모집단위만 순위와 중앙값에 포함합니다.</p>
+</aside>
+</div>
+<div class="tabletitle"><div><h2>대학·학과 비교표</h2><p class="note" id="count" aria-live="polite"></p></div><button class="save" id="csv" type="button">비교표 CSV</button></div>
+<div class="view-controls">
+<label>표 보기<select id="view"><option value="school">대학별로 묶기</option><option value="rank">경쟁률 순으로 보기</option></select></label>
+<p class="note">대학 선택은 표시할 학과만 좁힙니다. 순위는 선택한 지역·비교 범위를 기준으로 계산합니다.</p>
+</div>
+<div class="tablewrap" tabindex="0" aria-label="수시 경쟁률 상세 표">
+<table id="comparison-table">
+<thead><tr><th scope="col">지역</th><th scope="col" class="schoolcol">대학</th><th scope="col">학과·모집단위</th><th scope="col">1차 순위</th><th scope="col">1차</th><th scope="col">2차 순위</th><th scope="col">2차</th><th scope="col">증감</th></tr></thead>
+</table>
+</div>
+</section>
+<section class="notes" aria-labelledby="method">
+<h2 id="method">집계 기준과 출처</h2>
+<p class="note">전문대학포털에서 모집학년도 2026, 수시 1차·2차, 일반전형, 주간, 전공명 ‘디자인’으로 조회했습니다. 헤어·뷰티·미용·메이크업·네일 계열은 제외했습니다. ‘디지털·시각·영상·게임 등’은 모집단위명에 디지털·시각·영상·미디어·콘텐츠·광고·커뮤니케이션·게임·캐릭터·브랜드가 들어간 항목입니다. 이 순위는 공시 조회범위 순위입니다.</p>
+<p class="note">대학과 모집단위명이 같은 행을 차수별로 연결했습니다. ‘—’는 조회 행 없음, ‘확인 필요’는 포털에서 경쟁률과 성적이 함께 0으로 표시된 값입니다. 동률은 공동 순위입니다. 중앙값은 모집단위별 경쟁률의 중앙값입니다.</p>
+<p class="note">대학마다 공식 모집단위를 한 행으로 표시했습니다. 오산대학교 디지털콘텐츠디자인계열은 내부 전공을 통합해 단일 학과로 집계했습니다. 다른 대학의 전공은 공식 자료에서 별도 모집단위로 공개한 경우에만 개별 행으로 표시했습니다.</p>
+<p class="note">오산대는 입학지원센터 공식 입시결과와 2026학년도 모집요강을 사용했습니다. 학과 홈페이지가 발표한 ‘1,320명·전국 지원자 수 1위’는 별도 지표입니다. 차수·전형별 집계 내역과 전국 지원자 수 순위는 독립적으로 확인하지 못했습니다. 지원자 수 비교표는 양쪽 차수의 모집·지원 인원을 직접 확인한 7개 모집단위와 오산대 추정치로 구성했습니다.</p>
+<p class="note">안산대 시각미디어디자인학과의 2차 경쟁률은 대학 입학처 값인 36.25를 적용했습니다(전문대학포털 63.25). 수시 2차만 확인된 모집단위 등 차수별 미확인 값이 포함되어 있습니다. 유웨이 링크는 참고 경로이며, 이 대시보드의 수치는 전문대학포털과 대학 공식 자료를 사용했습니다.</p>
+<div class="sources">
+<a href="https://www.procollege.kr/web/entrance/webEntrancePreResult.do">전문대학포털 입시결과</a>
+<a href="https://iphak.osan.ac.kr/usr/upload/ftp/iphak_2026_in.pdf">오산대 입학지원센터</a>
+<a href="https://ipsi.kcce.or.kr/file/plan_pds/2026/2025_73106000_1752028920273.pdf">오산대 2026학년도 모집요강</a>
+<a href="https://osandcd.com/new/html/index/">오산대 학과 발표</a>
+<a href="https://iphak.ansan.ac.kr/iphak/content/12">안산대 수시 2차 결과</a>
+<a href="https://info.uway.com/power/?isApply=1">유웨이 경쟁률</a>
+</div>
+</section>
+</main>
+<script id="dataset" type="text/plain">
+경기|오산대학교|디지털콘텐츠디자인계열|7|15.53
+경기|경민대학교|건축공간디자인학과|6.9|17.1
+경기|경복대학교|시각디자인과|10.5|21
+경기|경복대학교|공간디자인과|27|11
+인천|경인여자대학교|패션디자인학과|4.9|10.5
+인천|경인여자대학교|디지털미디어디자인학과|4.1|14.5
+경기|계원예술대학교|영상디자인과|30.5|3.6
+경기|계원예술대학교|플라워디자인과|5.19|2.3
+경기|계원예술대학교|시각디자인과|26.33|2.4
+경기|계원예술대학교|실내건축디자인과|12.6|2.3
+경기|계원예술대학교|디지털미디어디자인과|10.3|2.6
+경기|계원예술대학교|광고·브랜드디자인과|9.4|2.1
+경기|계원예술대학교|리빙가구디자인과|8.6|1.7
+경기|계원예술대학교|미래디자인학부|6.67|2.1
+경기|계원예술대학교|전시콘텐츠디자인과|5.57|1.5
+경기|계원예술대학교|건축디자인과||1.4
+경기|계원예술대학교|스마트프로덕트디자인과||1.5
+경북|구미대학교|라이프디자인과|3.5|
+경북|구미대학교|도시조경디자인과|2.7|7
+대전|대덕대학교|K-디자인과|1.5|7.3
+대전|대전과학기술대학교|실내건축디자인과|4|6.2
+경기|동원대학교|영상디자인과|6.65|13.5
+서울|명지전문대학|산업디자인학과|5.7|0
+서울|명지전문대학|커뮤니케이션디자인과|0|0
+서울|명지전문대학|패션·리빙디자인과|0|0
+서울|명지전문대학|AI미디어디자인학과|0|0
+서울|배화여자대학교|디지털콘텐츠디자인과(영상미디어전공)|12.2|14.8
+서울|배화여자대학교|디지털콘텐츠디자인과(시각미디어전공)|11.5|14
+부산|부산경상대학교|실용생활디자인과|0|0
+경기|서울예술대학교|공간디자인전공|22.2|
+경기|서울예술대학교|시각디자인전공|37.2|
+서울|서일대학교|커뮤니케이션디자인학과|6.61|8.26
+서울|서일대학교|실내디자인학과|7.28|8.22
+서울|서일대학교|생활가구디자인학과|5.43|8.17
+서울|서일대학교|VMD&전시디자인학과|4.36|8.25
+경기|수원여자대학교|패션디자인과|3.94|27.5
+경기|수원여자대학교|시각디자인과 그래픽디자인전공|6.11|10.55
+경기|수원여자대학교|시각디자인과 미디어디자인전공|5|13.09
+서울|숭의여자대학교|주얼리디자인과|4.37|7.22
+서울|숭의여자대학교|시각디자인과|6.19|7.47
+서울|숭의여자대학교|패션디자인과|5.04|7.53
+경기|신구대학교|패션디자인과(3년제)|4.66|8.82
+경기|신구대학교|시각디자인과|4.96|8.94
+경기|신구대학교|영상디자인과|5.61|7.65
+경기|안산대학교|광고디자인학과|5.17|46.5
+경기|안산대학교|영상디자인학과|11.3|56
+경기|안산대학교|게임디자인학과|6.65|49
+경기|안산대학교|건축디자인과|4.98|34
+경기|안산대학교|시각미디어디자인학과|6.47|36.25
+경기|용인예술과학대학교|시각디자인과|5.2|11
+경기|용인예술과학대학교|실내건축디자인과|4.6|7.3
+경기|용인예술과학대학교|토이캐릭터디자인과|5.3|9
+서울|인덕대학교|주얼리디자인학과||7.65
+경기|장안대학교|패션디자인과|4.93|11.38
+경기|장안대학교|반려동물산업디자인과|3.5|13.5
+경기|장안대학교|패션주얼리디자인과|3.61|6
+전북|전주비전대학교|방송영상디자인과|6.58|21
+제주|제주한라대학교|건축디자인과|0.74|0.43
+제주|제주한라대학교|산업디자인학과|1.16|1.5
+광주|조선이공대학교|실내건축디자인과|2.82|24
+충북|충청대학교|인테리어디자인과|1.87|9
+충북|충청대학교|시각디자인과|1.48|5.5
+세종|한국영상대학교|영상디자인학과|2.54|19.6
+강원|한림성심대학교|디자인·건축·건설도시학부(건설도시전공)|0.7|4.3
+강원|한림성심대학교|디자인·건축·건설도시학부|2.2|5.5
+서울|한양여자대학교|산업디자인과|0|5.74
+서울|한양여자대학교|시각AI디자인과|0|5.87
+서울|한양여자대학교|니트패션디자인과|0|0
+서울|한양여자대학교|인테리어디자인과|0|0
+서울|한양여자대학교|세라믹디자인과|0|0
+</script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const getRate = text => text === '' ? null : Number(text);
+const data = el('dataset').textContent.trim().split('\n').map((line, id) => {
+  const [region, school, major, first, second] = line.split('|');
+  const r1 = getRate(first);
+  const r2 = getRate(second);
+  return {id, region, school, major, r1, r2, diff:r1 > 0 && r2 > 0 ? Math.round((r2-r1)*100)/100 : null};
+});
+const osan = data[0];
+const applicantRows = [
+  [osan.school,osan.major,[462,264],[66,17],'osan'],
+  ['배화여자대학교','디지털콘텐츠디자인과(영상미디어전공)',[257,163],[21,11],'baewha'],
+  ['배화여자대학교','디지털콘텐츠디자인과(시각미디어전공)',[241,154],[21,11],'baewha'],
+  ['신구대학교','영상디자인과',[275,153],[49,20],'shingu'],
+  ['신구대학교','시각디자인과',[233,152],[47,17],'shingu'],
+  ['신구대학교','패션디자인과',[219,150],[47,17],'shingu'],
+  ['경인여자대학교','디지털미디어디자인학과',[203,116],[50,8],'kiwu'],
+  ['경인여자대학교','패션디자인학과',[118,42],[24,4],'kiwu']
+];
+const applicationSources = {
+  osan:[['모집요강','https://ipsi.kcce.or.kr/file/plan_pds/2026/2025_73106000_1752028920273.pdf'],['경쟁률','https://iphak.osan.ac.kr/usr/upload/ftp/iphak_2026_in.pdf']],
+  baewha:[['1차','https://addon.jinhakapply.com/RatioV1/RatioH/Ratio40680631.html'],['2차','https://addon.jinhakapply.com/RatioV1/RatioH/Ratio40680641.html']],
+  shingu:[['입학처','https://enter.shingu.ac.kr/cms/FR_CON/index.do?MENU_ID=860']],
+  kiwu:[['입학처','https://start.kiwu.ac.kr/new_start/kiwu/sub2-1-2026.jsp']]
+};
+const metro = new Set(['경기','서울','인천']);
+const direct = /디지털|시각|영상|미디어|콘텐츠|광고|커뮤니케이션|게임|캐릭터|브랜드/;
+const rate = number => number === null ? '—' : number === 0 ? '확인 필요' : number.toFixed(2);
+const gain = number => number === null ? '—' : (number>0 ? '+' : '') + number.toFixed(2);
+const escapeHTML = text => text.replace(/[&<>"']/g, letter => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[letter]));
+const countText = value => value.toLocaleString('ko-KR')+'명';
+
+function renderApplicants() {
+  const round=Number(el('app-round').value);
+  const [reference,...peers]=applicantRows;
+  const ordered=[reference,...peers.sort((a,b)=>b[2][round]-a[2][round])];
+  const max=1.25*Math.max(...ordered.map(row=>row[2][round]));
+  el('app-chart').innerHTML=ordered.map(([school,major,counts,seats,source])=>{
+    const estimated=source==='osan';
+    const bar=(value,cls,label)=>'<div class="app-bar '+cls+'" aria-label="'+label+' '+countText(value)+'"><i style="width:'+value*100/max+'%"></i><span>'+label+' '+countText(value)+'</span></div>';
+    return '<div class="app-row '+(estimated?'our':'')+'"><div><b>'+escapeHTML(major)+'</b><small>'+school+'</small></div><div class="app-bars">'+bar(counts[round],estimated?'estimated':'',estimated?'약':'지원')+bar(seats[round],'seats','모집')+'</div></div>';
+  }).join('');
+  el('app-results').innerHTML=applicantRows.map(([school,major,counts,seats,source])=>{
+    const estimated=source==='osan';
+    const difference=counts[1]-counts[0];
+    const links=applicationSources[source].map(([label,url])=>'<a href="'+url+'">'+label+'</a>').join(' · ');
+    const values=[(estimated?'약 ':'')+countText(counts[0]),countText(seats[0])+(estimated?' 예정':''),(estimated?'약 ':'')+countText(counts[1]),countText(seats[1])+(estimated?' 예정':''),(estimated?'약 ':'')+(difference>0?'+':'')+countText(difference)];
+    return '<tr class="'+(estimated?'our':'')+'"><td>'+school+'</td><td class="major">'+escapeHTML(major)+'</td>'+values.map(value=>'<td>'+value+'</td>').join('')+'<td class="source">'+links+'</td></tr>';
+  }).join('');
+}
+const rank = (row, field, base) => row[field] > 0 ? 1 + base.filter(peer => peer[field] > row[field]).length : null;
+const median = numbers => numbers.length ? (numbers[Math.floor((numbers.length-1)/2)] + numbers[Math.floor(numbers.length/2)])/2 : null;
+const regionSelect = el('region');
+for (const region of [...new Set(data.map(row=>row.region))].sort((a,b)=>a.localeCompare(b,'ko'))) regionSelect.add(new Option(region,region));
+const schoolSelect = el('school');
+const schools = [osan.school,...[...new Set(data.map(row=>row.school))].filter(school=>school!==osan.school).sort((a,b)=>a.localeCompare(b,'ko'))];
+for (const school of schools) schoolSelect.add(new Option(school,school));
+
+function selectRows() {
+  const region = regionSelect.value;
+  const selection = data.filter(row => {
+    const zone = metro.has(row.region) ? 'metro' : 'nonmetro';
+    return (!region || row.region === region || zone === region) && (el('scope').value === 'all' || direct.test(row.major));
+  });
+  const terms = el('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const key = el('sort').value;
+  const score = row => key === 'diff' ? row.diff ?? -Infinity : row[key] > 0 ? row[key] : -Infinity;
+  const school = schoolSelect.value;
+  const rows = selection.filter(row => (!school || row.school === school) && terms.every(term => (row.school+' '+row.major).toLowerCase().includes(term)));
+  rows.sort((a,b) => (score(b)-score(a)) || a.id-b.id);
+  return {selection,rows,key};
+}
+
+function renderChart(rows,key) {
+  const top = rows.filter(row => key === 'diff' ? row.diff !== null : row[key] > 0).slice(0,7);
+  if (rows.includes(osan) && !top.includes(osan)) top.push(osan);
+  const max = Math.max(1,...top.flatMap(row => [row.r1 || 0,row.r2 || 0]))*1.16;
+  const stick = (value, cls) => '<div class="stick '+cls+'"><i style="width:'+((value || 0)*100/max)+'%"></i><span>'+rate(value)+'</span></div>';
+  el('chart').innerHTML = top.map(row => '<div class="barrow '+(row===osan?'our':'')+'"><div><b>'+escapeHTML(row.major)+'</b><span class="hint">'+escapeHTML(row.school)+'</span></div><div class="sticks">'+stick(row.r1,'')+stick(row.r2,'second')+'</div></div>').join('') || '<p class="muted">표시할 경쟁률이 없습니다.</p>';
+}
+
+function renderTable(rows,selection) {
+  const table = el('comparison-table');
+  const grouped = el('view').value === 'school';
+  table.classList.toggle('grouped',grouped);
+  const rowHTML = row => {
+    const cells = [escapeHTML(row.major),rank(row,'r1',selection)??'—',rate(row.r1),rank(row,'r2',selection)??'—',rate(row.r2)];
+    return '<tr class="'+(row===osan?'our':'')+'"><td>'+escapeHTML(row.region)+'</td><td class="schoolcol">'+escapeHTML(row.school)+'</td>'+cells.map(cell=>'<td>'+cell+'</td>').join('')+'<td class="'+(row.diff>0?'up':row.diff<0?'down':'')+'">'+gain(row.diff)+'</td></tr>';
+  };
+  const groups = new Map();
+  for (const row of rows) {
+    if (!groups.has(row.school)) groups.set(row.school,[]);
+    groups.get(row.school).push(row);
+  }
+  el('count').textContent = groups.size+'개 대학 · '+rows.length+'개 모집단위';
+  let markup = '<tbody><tr><td colspan="'+(grouped?7:8)+'">검색 결과가 없습니다.</td></tr></tbody>';
+  if (rows.length) {
+    markup = grouped ? schools.filter(school=>groups.has(school)).map(school=>{
+      const departments = groups.get(school);
+      return '<tbody><tr class="school-group '+(school===osan.school?'is-osan':'')+'"><th scope="rowgroup" colspan="7">'+escapeHTML(school)+'<small>표시 '+departments.length+'개 모집단위</small></th></tr>'+departments.map(rowHTML).join('')+'</tbody>';
+    }).join('') : '<tbody>'+rows.map(rowHTML).join('')+'</tbody>';
+  }
+  for (const body of Array.from(table.tBodies)) body.remove();
+  table.insertAdjacentHTML('beforeend',markup);
+}
+
+function render() {
+  const {selection,rows,key} = selectRows();
+  renderChart(rows,key);
+  el('summary').innerHTML = ['r1','r2'].flatMap((field,index) => {
+    const pool = selection.map(row=>row[field]).filter(value=>value>0).sort((a,b)=>a-b);
+    const place = selection.includes(osan) ? rank(osan,field,selection)+'위 / '+pool.length+'개' : '—';
+    return [['수시 '+(index+1)+'차 중앙값',rate(median(pool))],['오산대 '+(index+1)+'차 순위',place]];
+  }).map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
+  renderTable(rows,selection);
+}
+
+for(const id of ['scope','region','school','sort','view']) el(id).addEventListener('change',render);
+el('query').addEventListener('input',render);
+el('reset').addEventListener('click',()=>{el('scope').value='all';regionSelect.value='';schoolSelect.value='';el('sort').value='r2';el('query').value='';el('view').value='school';render();});
+el('csv').addEventListener('click',()=>{
+  const {selection,rows} = selectRows();
+  const lines = [['지역','대학','모집단위','1차 순위','1차 경쟁률','2차 순위','2차 경쟁률','증감']];
+  const exportRows = el('view').value === 'school' ? schools.flatMap(school=>rows.filter(row=>row.school===school)) : rows;
+  for (const row of exportRows) lines.push([row.region,row.school,row.major,rank(row,'r1',selection)??'',rate(row.r1),rank(row,'r2',selection)??'',rate(row.r2),gain(row.diff)]);
+  const content = lines.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href=url;
+  link.download='2026_design_admissions_comparison.csv';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),500);
+});
+el('app-round').addEventListener('change',renderApplicants);
+renderApplicants();
+render();
+</script>
+</body>
+</html>
